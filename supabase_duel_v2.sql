@@ -106,6 +106,8 @@ DECLARE
   checked jsonb;
   locked text[] := array_fill(NULL::text, ARRAY[digits]);
   slot integer;
+  sample_index integer;
+  digit_position integer;
   base text;
   candidate text;
   closest text;
@@ -123,12 +125,12 @@ BEGIN
   SELECT g->>'guess' INTO base FROM jsonb_array_elements(history) AS t(g)
   WHERE g ? 'guess' ORDER BY (g->>'exact')::integer DESC, (g->>'misplaced')::integer DESC LIMIT 1;
 
-  FOR sample IN 1..36 LOOP
+  FOR sample_index IN 1..36 LOOP
     candidate := '';
-    FOR position IN 1..digits LOOP
-      candidate := candidate || coalesce(locked[position],
-        CASE WHEN base IS NOT NULL AND sample <= 24 AND random() < .62 THEN substr(base, position, 1)
-          WHEN position = 1 THEN (1 + floor(random() * 9))::integer::text
+    FOR digit_position IN 1..digits LOOP
+      candidate := candidate || coalesce(locked[digit_position],
+        CASE WHEN base IS NOT NULL AND sample_index <= 24 AND random() < .62 THEN substr(base, digit_position, 1)
+          WHEN digit_position = 1 THEN (1 + floor(random() * 9))::integer::text
           ELSE floor(random() * 10)::integer::text END);
     END LOOP;
     IF history @> jsonb_build_array(jsonb_build_object('guess', candidate)) THEN CONTINUE; END IF;
@@ -484,5 +486,7 @@ $fn$;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA number_duel FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.sd_duel_v2(text, uuid, uuid, integer, integer, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.sd_duel_v2(text, uuid, uuid, integer, integer, text, text) TO anon, authenticated;
+
+NOTIFY pgrst, 'reload schema';
 
 COMMIT;
