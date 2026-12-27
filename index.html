@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://gqffywojsqdhsbznwbkk.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f2eb"><title>Sayı Düellosu</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><style>
+:root {
+  color-scheme: light;
+  --canvas: #f5f2eb;
+  --surface: #fffcf6;
+  --ink: #1d2723;
+  --muted: #526059;
+  --line: #deddd3;
+  --accent: #b43927;
+  --accent-hover: #952e20;
+  --green-bg: #dcebdd;
+  --green: #245c39;
+  --yellow-bg: #fae9be;
+  --yellow: #775006;
+  --display: 'Space Grotesk', 'DM Sans', sans-serif;
+  --shadow: 0 12px 32px #322b1710;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled, input:disabled { cursor: not-allowed; }
+button:focus-visible, input:focus-visible { outline: 3px solid #377563; outline-offset: 3px; }
+.wrap { width: min(calc(100% - 64px), 1120px); margin: auto; padding-bottom: 48px; }
+.top {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 32px;
+}
+.brand { display: flex; align-items: center; gap: 11px; font: 700 22px var(--display); letter-spacing: -.05em; }
+.logo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 9px;
+  color: white;
+  font-size: 24px;
+}
+.online { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.dot { width: 7px; height: 7px; background: #34704d; border-radius: 50%; }
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, .75fr);
+  align-items: center;
+  gap: 32px;
+  min-height: 365px;
+  padding: clamp(30px, 5vw, 65px);
+  border-radius: 24px;
+  background: #1d2b25;
+  color: #fffaf0;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 36%;
+  background: linear-gradient(#ffffff13 1px, transparent 1px), linear-gradient(90deg, #ffffff13 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(ellipse at 75% 50%, #000 0%, transparent 76%);
+  pointer-events: none;
+}
+.eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .075em; }
+.hero .eyebrow { display: flex; gap: 9px; align-items: center; color: #e7cc9d; }
+.hero .eyebrow::before { content: ''; width: 22px; height: 1px; background: currentColor; }
+.hero h1 {
+  margin: 18px 0 16px;
+  font: 700 clamp(38px, 5.3vw, 73px)/.99 var(--display);
+  letter-spacing: -.065em;
+}
+.hero h1 span { display: block; color: #f4aa88; }
+.hero p { max-width: 40ch; margin: 0; color: #cdd8cd; font-size: 15px; line-height: 1.65; }
+.sample {
+  width: min(100%, 360px);
+  margin: 0;
+  justify-self: end;
+  padding: clamp(14px, 2.4vw, 24px);
+  border: 1px solid #647369;
+  border-radius: 17px;
+  background: #25372e;
+  box-shadow: 0 24px 54px #101a146b;
+}
+.sample figcaption { margin-bottom: 14px; color: #e0e8de; font-size: 12px; font-weight: 800; }
+.sample-digits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sample-digit {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #65766b;
+  border-radius: 9px;
+  background: #31453a;
+  color: #fffaf0;
+  font: 700 clamp(23px, 4vw, 43px)/1 var(--display);
+}
+.sample-digit.green { background: #a4cdb0; border-color: #a4cdb0; color: #203728; }
+.sample-digit.yellow { background: #edd39b; border-color: #edd39b; color: #49320b; }
+.sample-legend { display: flex; gap: 8px 14px; flex-wrap: wrap; margin-top: 15px; color: #e0e8de; font-size: 11px; }
+.sample-legend span { display: flex; align-items: center; gap: 6px; }
+.sample-legend span::before { content: ''; width: 7px; height: 7px; border-radius: 2px; background: #a4cdb0; }
+.sample-legend span + span::before { background: #edd39b; }
+.home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: var(--shadow);
+}
+.choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 16px;
+}
+.choice-icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 11px;
+  background: #f5ded5;
+  color: #a53322;
+  font-size: 23px;
+  line-height: 1;
+}
+.choice + .choice .choice-icon { background: #e5ede2; color: #2e6947; }
+.choice h2 { margin: 0 0 4px; font: 700 23px var(--display); letter-spacing: -.045em; }
+.choice p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.choice .btn { grid-column: 2; justify-self: start; margin-top: 18px; }
+.btn, .back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  transition: background-color .18s, border-color .18s;
+}
+.btn:hover:not(:disabled) { background: var(--accent-hover); }
+.btn.secondary, .back { border-color: var(--line); background: #f5f3ec; color: var(--ink); }
+.btn.secondary:hover:not(:disabled), .back:hover { background: #eae8df; border-color: #c6c8bb; }
+.btn.full { width: 100%; }
+.screen { max-width: 520px; margin: 44px auto 0; }
+.screen-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.screen-head h2, .game-main h2 { margin: 0; font: 700 clamp(22px, 3.4vw, 32px)/1.1 var(--display); letter-spacing: -.045em; }
+.back { width: 44px; flex-shrink: 0; padding: 0; font-size: 20px; }
+.field { margin-bottom: 18px; }
+.field label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 800; }
+.field input, .guess-box input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #c8cbbf;
+  border-radius: 10px;
+  background: #fffdfa;
+  color: var(--ink);
+}
+.field input::placeholder, .guess-box input::placeholder { color: #68756c; opacity: 1; }
+.field input[inputmode=numeric] { font-family: var(--display); font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.hint { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.waiting { text-align: center; }
+.waiting h3 { margin: 0; font: 700 21px var(--display); }
+.waiting .hint { margin: 8px 0 0; }
+.room-code {
+  margin: 14px 0;
+  padding: 17px 8px;
+  border: 1px dashed #7e9b87;
+  border-radius: 12px;
+  background: #eaf0e7;
+  color: #234b36;
+  font: 700 clamp(19px, 5vw, 35px) var(--display);
+  letter-spacing: .075em;
+  font-variant-numeric: tabular-nums;
+}
+.spinner { width: 26px; height: 26px; margin: 0 auto 13px; border: 2px solid #cddbd1; border-top-color: #34704d; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.notice, .error, .success { margin: 12px 0 0; padding: 11px 13px; border: 1px solid #d5e0d4; border-radius: 10px; background: #edf2e9; color: #344f3c; font-size: 13px; line-height: 1.55; }
+#secret .notice { margin: 0 0 18px; }
+.error { border-color: #e8c1b6; background: #f9e8e1; color: #8e3023; }
+.success { border-color: #c1d9c4; background: var(--green-bg); color: var(--green); }
+#game { max-width: 960px; margin-top: 0; }
+.game-top, .secret-head, .opponent-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.game-top { margin-bottom: 14px; }
+.pill { border: 1px solid var(--line); border-radius: 30px; background: var(--surface); padding: 7px 12px; color: var(--muted); font-size: 12px; font-weight: 800; }
+.pill.active { border-color: #cddccc; background: #e5eee3; color: #284f37; }
+.players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.player { min-width: 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.player.turn { border-color: #6f9d7d; background: #eaf2e8; }
+.player small { color: var(--muted); font-size: 11px; }
+.player strong { display: block; margin: 3px 0; overflow-wrap: anywhere; }
+.game-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 15px; align-items: start; }
+.game-main { min-width: 0; }
+.game-main h2 { font-size: 26px; }
+.game-main > .hint { margin: 7px 0 15px; }
+.guess-box { display: flex; gap: 8px; }
+.guess-box input { flex: 1; min-width: 0; text-align: center; font: 700 25px var(--display); letter-spacing: .22em; }
+.guess-box input:disabled { background: #eeeee7; color: var(--muted); }
+.guess-box .btn { white-space: nowrap; }
+.secret-panel { margin-top: 19px; padding-top: 16px; border-top: 1px solid var(--line); }
+.secret-head { flex-wrap: wrap; }
+.secret-head strong { font-size: 12px; }
+.secret-head .secret-value { font: 700 21px var(--display); letter-spacing: .13em; }
+.secret-controls { display: flex; align-items: center; gap: 10px; }
+.secret-toggle { font-size: 12px; }
+.notepad { min-width: 0; padding: 19px; }
+.notepad-head, .note-entry, .opponent-guess-row { display: flex; align-items: center; gap: 8px; }
+.notepad-head { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.notepad-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 8px; background: #e5ede2; color: #2b5b3e; font-size: 18px; }
+.notepad-head strong { font: 700 17px var(--display); letter-spacing: -.035em; }
+.notepad-count { margin-left: auto; border-radius: 20px; padding: 4px 9px; background: #e5ede2; color: #2b5b3e; font-size: 11px; font-weight: 800; }
+.notepad-list { max-height: 320px; overflow: auto; scrollbar-color: #a4afa4 transparent; }
+.note-entry, .opponent-guess-row { min-height: 40px; border-bottom: 1px solid var(--line); }
+.note-entry:last-child, .opponent-guess-row:last-child { border-bottom: 0; }
+.note-index, .note-pending, .opponent-progress-head > span { color: var(--muted); font-size: 11px; }
+.note-number, .opponent-guess-number { display: flex; gap: 2px; font: 700 17px var(--display); font-variant-numeric: tabular-nums; }
+.note-result, .opponent-guess-result { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.note-peg, .opponent-guess-result span { padding: 4px 6px; border-radius: 5px; font-size: 10px; font-weight: 800; }
+.note-peg.green, .opponent-guess-result .g, .digit-found { background: var(--green-bg); color: var(--green); }
+.note-peg.yellow, .opponent-guess-result .y { background: var(--yellow-bg); color: var(--yellow); }
+.digit-found { border-radius: 3px; }
+.notepad-empty, .opponent-empty { padding: 12px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.known-hints, .opponent-progress { padding-top: 11px; }
+.opponent-progress { border-top: 1px solid var(--line); margin-top: 7px; }
+.known-hints-label, .opponent-progress-head strong, .opponent-mini-title { font-size: 10px; font-weight: 800; letter-spacing: .035em; }
+.known-hints-slots, .opponent-slots { display: flex; gap: 6px; margin-top: 7px; }
+.known-hint-slot, .opponent-slot {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border: 1px dashed #b6c0b5;
+  border-radius: 6px;
+  color: var(--muted);
+  font: 700 16px var(--display);
+}
+.known-hint-slot.found, .opponent-slot.found { border: 1px solid #9dbba0; background: var(--green-bg); color: var(--green); }
+.opponent-mini { margin-top: 13px; }
+.opponent-mini-list { max-height: 126px; overflow: auto; scrollbar-color: #a4afa4 transparent; }
+.footer { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); margin-top: 26px; padding-top: 15px; color: var(--muted); font-size: 12px; }
+.hidden { display: none !important; }
+@media (max-width: 760px) {
+  .wrap { width: min(calc(100% - 36px), 1120px); padding-bottom: 30px; }
+  .top { min-height: 67px; margin-bottom: 18px; }
+  .hero { grid-template-columns: 1fr; gap: 25px; padding: 28px; min-height: 0; }
+  .hero::before { inset: 15% 0 0; mask-image: radial-gradient(ellipse at 75% 80%, #000, transparent 72%); }
+  .sample { justify-self: start; max-width: 340px; }
+  .game-layout { grid-template-columns: 1fr; }
+  .screen { margin-top: 26px; }
+}
+@media (max-width: 520px) {
+  .brand { font-size: 19px; }
+  .logo { width: 32px; height: 32px; font-size: 21px; }
+  .online { font-size: 11px; white-space: nowrap; }
+  .hero { padding: 23px; border-radius: 17px; }
+  .hero h1 { margin-top: 14px; font-size: clamp(33px, 10.1vw, 49px); }
+  .hero p { font-size: 14px; }
+  .home-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+  .panel { padding: 18px; border-radius: 14px; }
+  .choice { column-gap: 12px; }
+  .choice h2 { font-size: 21px; }
+  .choice .btn { margin-top: 13px; }
+  .choice-icon { width: 37px; height: 37px; font-size: 19px; }
+}
+@media (max-width: 350px) {
+  .guess-box { flex-direction: column; }
+  .sample-legend { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+.lobby-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 700; }
+.stat strong { color: var(--ink); font: 700 25px var(--display); }
+.home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choice { padding: 20px; }
+.choice p { min-height: 3.1em; }
+#setup { max-width: 620px; }
+.options { padding: 0; margin: 0 0 18px; border: 0; min-width: 0; }
+.options legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 800; }
+.option-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.option-grid.time-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.option { position: relative; }
+.option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.option span { display: grid; place-items: center; min-height: 44px; padding: 5px 2px; border: 1px solid var(--line); border-radius: 9px; background: #f5f3ec; text-align: center; font-size: 13px; font-weight: 800; cursor: pointer; }
+.option input:checked + span { border-color: #70977a; background: #e4eee2; color: #284f37; }
+.option input:focus-visible + span { outline: 3px solid #377563; outline-offset: 2px; }
+.options .hint { margin: 7px 0 0; }
+.game-top { flex-wrap: wrap; }
+.game-top #exitGame { margin-left: auto; }
+#timerBadge { font-variant-numeric: tabular-nums; }
+#timerBadge.urgent { background: #f8e6e1; color: #902c20; border-color: #edb3a5; }
+.guess-box input { font-size: clamp(17px, 3vw, 25px); letter-spacing: .12em; }
+.known-hints-slots { display: grid; grid-template-columns: repeat(var(--digits), minmax(0, 31px)); }
+.known-hint-slot { width: auto; }
+.note-entry { flex-wrap: wrap; padding: 6px 0; }
+.note-number { gap: 1px; }
+#lobbyStatus, #secretStatus { margin-top: 12px; }
+#matchInvite { margin-bottom: 22px; }
+#networkMessage { margin-top: 10px; }
+@media (max-width: 900px) { .choice { column-gap: 9px; padding: 16px; } .choice-icon { width: 34px; height: 34px; } .choice h2 { font-size: 20px; } }
+@media (max-width: 670px) { .home-grid { grid-template-columns: 1fr; } .choice p { min-height: 0; } .lobby-stats { gap: 7px; margin-bottom: 10px; } .stat { gap: 7px; padding: 9px; font-size: 11px; } .stat strong { font-size: 22px; } }
+
+.player { display: flex; align-items: center; gap: 10px; }
+.player-logo {
+  display: grid; place-items: center; flex: 0 0 35px; height: 35px;
+  border-radius: 9px; background: #e2ebe2; color: #29543c;
+  font: 700 23px/1 var(--display);
+}
+#guestCard .player-logo { background: #f5ded5; color: #8c372a; }
+.player-info { min-width: 0; }
+.player strong { margin: 0; }
+.turn-mark { display: inline-flex; gap: 4px; align-items: center; color: #2a603c; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.turn-mark span { font-size: 10px; }
+#chatPanel { max-width: 960px; margin: 16px auto 0; }
+#chatPanel h2 { margin: 0 0 12px; font: 700 22px var(--display); letter-spacing: -.04em; }
+.chat-log { max-height: 232px; min-height: 72px; overflow-y: auto; margin: 0 0 12px; padding: 10px; background: #f6f5ee; border: 1px solid var(--line); border-radius: 12px; }
+.chat-row { display: flex; flex-direction: column; align-items: start; gap: 4px; margin-bottom: 10px; }
+.chat-row.mine { align-items: end; }
+.chat-row:last-child { margin-bottom: 0; }
+.chat-name { color: var(--muted); font-size: 11px; font-weight: 700; }
+.chat-bubble { margin: 0; padding: 6px 10px; max-width: min(91%, 65ch); border: 1px solid var(--line); background: var(--surface); border-radius: 9px; font-size: 13px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.chat-row.mine .chat-bubble { background: #e5eee3; }
+.chat-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.chat-tools input, .sticker-filter select { min-width: 0; padding: 9px 10px; border: 1px solid #c8cbbf; border-radius: 8px; background: #fffdfa; color: var(--ink); }
+.chat-presets { margin-top: 9px; }
+.chat-presets summary { width: fit-content; padding: 5px 0; color: #345746; cursor: pointer; font-size: 13px; font-weight: 800; }
+.sticker-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; font-size: 12px; }
+.sticker-filter select { padding: 5px 8px; font: inherit; }
+.sticker-grid { display: grid; grid-template-columns: repeat(auto-fit, 42px); gap: 5px; }
+.sticker-button { display: grid; place-items: center; width: 42px; height: 42px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.sticker-button:hover { border-color: #70977a; background: #eef4ea; }
+.smile { position: relative; display: inline-grid; place-content: center; gap: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--face-ink); background: var(--face-color); color: var(--face-ink); text-align: center; line-height: 1; }
+.chat-row .smile { width: 44px; height: 44px; }
+.smile-eyes, .smile-mouth { display: block; font: 800 12px/10px system-ui, sans-serif; white-space: pre; }
+.smile-mouth { font-size: 13px; }
+.smile-mark { position: absolute; right: -3px; top: -3px; font-size: 12px; line-height: 1; }
+@media (max-width: 520px) { .player { padding: 10px; gap: 7px; } .player-logo { flex-basis: 30px; height: 30px; font-size: 19px; } .player strong { font-size: 13px; } }
+
+.rule-guide { margin-top: 16px; }
+.rule-guide summary { cursor: pointer; font-weight: 800; }
+.rule-guide p { margin: 8px 0 0; }
+.round-status { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.round-status .note-peg { font-size: 11px; }
+.end-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.end-actions .hint { margin: 0; align-self: center; }
+#leaveDialog, #resultDialog { width: min(460px, calc(100% - 32px)); max-height: calc(100% - 32px); }
+dialog { border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); padding: 26px; box-shadow: 0 18px 90px #10171050; }
+dialog::backdrop { background: #17241dc4; }
+dialog h2 { font: 700 25px/1.05 var(--display); letter-spacing: -.04em; margin: 0 0 10px; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+#resultDialog { text-align: center; overflow: visible; }
+#resultDialog h2 { font-size: clamp(32px, 9vw, 53px); }
+#resultDialog .dialog-actions { justify-content: center; }
+.result-icon { display: grid; width: 58px; height: 58px; margin: 0 auto 15px; place-items: center; border-radius: 16px; background: #f5ded5; color: #aa3828; font: 700 38px/1 var(--display); }
+.win .result-icon { background: #dcebdd; color: #27563a; }
+#celebration { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.confetti {
+  position: absolute; width: 8px; height: 12px; border-radius: 2px; opacity: 0;
+  background: var(--piece-color);
+  animation: confetti-burst 1.55s cubic-bezier(.15,.55,.3,1) var(--piece-delay) both;
+}
+@keyframes confetti-burst {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.5); }
+  65% { opacity: 1; transform: translate(var(--piece-x), var(--piece-y)) rotate(var(--piece-spin)); }
+  100% { opacity: 0; transform: translate(var(--piece-x), calc(var(--piece-y) + 60px)) rotate(var(--piece-spin)); }
+}
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+.practice-link { margin-top: 21px; border-color: #839287; color: #fffaf0; background: transparent; }
+.practice-link:hover:not(:disabled) { background: #35483c; border-color: #cdd8cd; }
+#practice { max-width: 960px; margin-top: 0; }
+.practice-settings { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 15px; }
+.practice-settings .field { flex: 1 1 125px; margin: 0; }
+.field select { width: 100%; min-height: 44px; padding: 8px; border: 1px solid #c8cbbf; border-radius: 9px; color: var(--ink); background: #fffdfa; font: inherit; }
+select:focus-visible, summary:focus-visible { outline: 3px solid #377563; outline-offset: 3px; }
+.digit-board { display: grid; grid-template-columns: repeat(var(--board-size, 4), minmax(0, 1fr)); gap: clamp(2px, 1vw, 8px); max-width: 490px; margin: 10px 0; }
+.digit-cell { display: grid; place-items: center; min-width: 0; min-height: 29px; aspect-ratio: 1; max-height: 54px; border: 1px solid #c8cbbf; border-radius: 7px; background: #f7f5ee; color: var(--muted); font: 700 clamp(13px, 3vw, 24px) var(--display); }
+.digit-cell.filled { background: #e7eee1; color: #274c36; border-color: #a9beaa; }
+.sample-digit { position: relative; }
+.sample-digit::after { position: absolute; right: 4px; top: 4px; font: 800 10px/1 'DM Sans', sans-serif; }
+.sample-digit.green::after { content: '✓'; }
+.sample-digit.yellow::after { content: '↔'; }
+.sample-legend span::before { display: grid; place-items: center; width: 12px; height: 12px; color: #203728; font-size: 9px; content: '✓'; }
+.sample-legend span + span::before { color: #49320b; content: '↔'; }
+.score-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; }
+.score-strip .pill { font-variant-numeric: tabular-nums; }
+.tactics { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+.tactics h3 { margin: 0; font: 700 16px var(--display); }
+.tactics .hint { margin: 4px 0 8px; }
+.tactic-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.tactic-digit { min-height: 42px; padding: 3px; border: 1px solid #c8cbbf; border-radius: 8px; background: #f5f3ec; color: var(--ink); font: 700 14px var(--display); }
+.tactic-digit:hover { border-color: #597664; }
+.tactic-digit[data-mark="1"] { background: var(--green-bg); color: var(--green); border-color: #91ad91; }
+.tactic-digit[data-mark="2"] { background: #f7e3de; color: #823523; border-color: #d3a89d; }
+.tactic-symbol { display: inline-block; font-size: 11px; margin-left: 2px; min-width: .8em; }
+#practiceHistory, #history { min-height: 3em; }
+.note-entry.best-note { padding-inline: 5px; background: #edf2e8; border-radius: 7px; }
+.best-tag { color: #2b563e; font-size: 10px; font-weight: 800; }
+.secret-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.secret-actions .btn { flex: 1 1 auto; }
+#onlineStatus { min-height: 18px; }
+#onlineStatus.problem { color: #8e3023; }
+#chatPanel .chat-head { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+#chatPanel .chat-head h2 { margin: 0; }
+#chatToggle { min-height: 38px; padding: 6px 10px; font-size: 12px; }
+@media (max-width: 400px) {
+  .tactic-grid { gap: 4px; }
+  .tactic-digit { min-height: 38px; }
+  .digit-cell { min-height: 20px; border-radius: 4px; }
+}
+
+.play-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.play-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 18px; padding: 18px 20px; }
+.play-card h2 { margin: 0 0 3px; font: 700 20px var(--display); letter-spacing: -.025em; }
+.play-card p { margin: 0; }
+#daily, #progress { max-width: 960px; margin-top: 0; }
+.daily-result-actions, .edit-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.edit-actions .btn { font-size: 12px; min-height: 38px; padding: 6px 10px; }
+.digit-pad { margin: 9px 0 0; }
+.digit-pad summary { width: fit-content; color: #345746; cursor: pointer; font-size: 13px; font-weight: 800; padding: 6px 0; }
+.digit-pad-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 42px)); gap: 5px; margin-top: 5px; }
+.digit-pad-grid button { width: 100%; min-height: 38px; padding: 0 3px; }
+.progress-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.progress-metric { display: grid; gap: 4px; padding: 16px; }
+.progress-metric strong { font: 700 clamp(23px, 5vw, 37px)/1 var(--display); }
+.progress-metric span { color: var(--muted); font-size: 13px; font-weight: 700; }
+.progress-panel + .progress-panel { margin-top: 12px; }
+.progress-panel h3 { margin: 0 0 12px; font: 700 20px var(--display); letter-spacing: -.035em; }
+.progress-week, .progress-modes { display: grid; list-style: none; margin: 0; padding: 0; gap: 5px; }
+.progress-week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.progress-modes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.progress-week li, .progress-modes li { min-width: 0; display: grid; justify-items: center; gap: 4px; padding: 8px 2px; border: 1px solid var(--line); border-radius: 9px; text-align: center; }
+.progress-week strong, .progress-modes strong { font: 700 16px var(--display); }
+.progress-week span, .progress-modes span { font-size: 10px; color: var(--muted); }
+.progress-week .solved { background: var(--green-bg); color: var(--green); }
+.progress-week .missed { background: #f7e3de; color: #823523; }
+.progress-week .started { background: var(--yellow-bg); color: var(--yellow); }
+.progress-week .today { border-color: #70977a; border-width: 2px; }
+@media (max-width: 670px) {
+  .play-more { grid-template-columns: 1fr; gap: 8px; }
+  .play-card { padding: 12px 14px; gap: 6px 9px; }
+  .play-card h2 { font-size: 17px; }
+  .play-card .btn { font-size: 12px; padding-inline: 8px; }
+  .progress-grid { gap: 5px; }
+  .progress-metric { padding: 9px; }
+  .progress-metric span { font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .progress-week span { font-size: 8px; }
+  .progress-modes span { font-size: 9px; }
+}
+</style></head>
+<body>
+<main class="wrap">
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">#</span>Sayı Düellosu</div>
+  <div class="online"><span class="dot" aria-hidden="true"></span><span id="onlineStatus" role="status">2 kişilik çevrimiçi oyun</span></div>
+</header>
+<div id="networkMessage" role="status"></div>
+<section id="home">
+<div class="lobby-stats" aria-label="Çevrimiçi oda sayıları">
+  <div class="stat"><strong id="openRooms">–</strong><span>Rakip bekleyen açık oda</span></div>
+  <div class="stat"><strong id="activeRooms">–</strong><span>Aktif açık düello</span></div>
+</div>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">4, 6, 8 veya 10 hane</div>
+      <h1>Rakibinin <span>sayısını çöz.</span></h1>
+      <p>Bir sayı seç, arkadaşına meydan oku. İpuçlarını birleştir ve eşit sayıda turda rakibinden daha iyi bir tahmin yap.</p>
+      <button class="btn practice-link" type="button" data-show="practice">Tek başına antrenman</button>
+    </div>
+    <figure class="sample">
+      <figcaption>Örnek tahmin · 4 hane</figcaption>
+      <div class="sample-digits">
+        <span class="sample-digit green" aria-label="7, doğru yerde">7</span>
+        <span class="sample-digit" aria-label="4, sayıda yok">4</span>
+        <span class="sample-digit yellow" aria-label="2, yanlış yerde">2</span>
+        <span class="sample-digit" aria-label="9, sayıda yok">9</span>
+      </div>
+      <div class="sample-legend"><span>Doğru yerde</span><span>Yanlış yerde</span></div>
+    </figure>
+  </div>
+<div class="home-grid">
+  <article class="panel choice">
+    <div class="choice-icon" aria-hidden="true">↔</div><h2>Hızlı eşleş</h2>
+    <p>Aynı ayarlarla rakip bul. 30 saniye içinde kimse gelmezse botla oyna.</p>
+    <button class="btn" type="button" data-setup="match">Rakip bul <span aria-hidden="true">→</span></button>
+  </article>
+  <article class="panel choice">
+    <div class="choice-icon" aria-hidden="true">+</div><h2>Özel oda oluştur</h2>
+    <p>Düello kurallarını seç ve davet kodunu arkadaşına gönder.</p>
+    <button class="btn secondary" type="button" data-setup="private">Oda oluştur <span aria-hidden="true">→</span></button>
+  </article>
+  <article class="panel choice">
+    <div class="choice-icon" aria-hidden="true">↳</div><h2>Kodla katıl</h2>
+    <p>Arkadaşından aldığın 12 karakterli davet kodunu kullan.</p>
+    <button class="btn secondary" type="button" data-show="join">Kodu gir <span aria-hidden="true">→</span></button>
+  </article>
+</div>
+
+<div class="play-more">
+  <article class="panel play-card">
+    <div><h2>Günün bulmacası</h2><p class="hint" id="dailyHomeStatus">Herkes için aynı 6 haneli bulmaca.</p></div>
+    <button class="btn secondary" type="button" data-show="daily" id="dailyHomeButton">Bugün oyna</button>
+  </article>
+  <article class="panel play-card">
+    <div><h2>Kişisel ilerleme</h2><p class="hint">Günlük serin, antrenman rekorların ve düello sonuçların.</p></div>
+    <button class="btn secondary" type="button" data-show="progress">İlerlemeyi aç</button>
+  </article>
+</div>
+<p class="hint" id="statsStatus" role="status"></p>
+<details class="panel rule-guide">
+  <summary>Nasıl oynanır?</summary>
+  <p class="hint">İki oyuncu gizli sayısını seçer ve sırayla rakibinin sayısını tahmin eder. Tahminin her seferinde yeşil ve sarı ipuçları alır.</p>
+  <p class="hint"><strong>Doğru yerde</strong> rakam ve konum eşleşir. <strong>Yanlış yerde</strong> rakam sayıda vardır ama konumu farklıdır. Tekrar eden her rakam, gizli sayıda göründüğü kadar sayılır.</p>
+  <p class="hint">İki oyuncu da turunu tamamladıktan sonra tam isabet yapan kazanır. Haklar biterse önce doğru yerdeki, sonra yanlış yerdeki rakam sayısına göre en iyi tahmin kazanır. Eşitlikte maç berabere biter.</p>
+</details>
+</section>
+
+
+<section id="practice" class="screen hidden" aria-labelledby="practiceTitle">
+  <div class="screen-head">
+    <button class="back" type="button" data-show="home" aria-label="Ana sayfaya dön">←</button>
+    <h2 id="practiceTitle">Tek kişilik antrenman</h2>
+  </div>
+  <div class="game-layout">
+    <article class="panel game-main">
+      <form class="practice-settings" id="practiceSettings">
+        <div class="field"><label for="practiceDigits">Gizli sayının uzunluğu</label>
+          <select id="practiceDigits"><option value="4">4 hane</option><option value="6">6 hane</option><option value="8">8 hane</option><option value="10">10 hane</option></select>
+        </div>
+        <div class="field"><label for="practiceType">Antrenman türü</label>
+          <select id="practiceType"><option value="free">Sınırsız deneme</option><option value="challenge">Düello kuralları</option></select>
+        </div>
+        <button class="btn secondary" type="submit">Yeni bulmaca</button>
+      </form>
+      <p class="hint" id="practiceGuide"></p>
+      <div class="score-strip"><span class="pill active" id="practiceCount"></span><span class="pill" id="practiceRecord"></span></div>
+      <div class="digit-board" id="practiceBoard" aria-hidden="true"></div>
+      <form class="guess-box" id="practiceForm">
+        <input id="practiceInput" aria-label="Antrenman tahmini" inputmode="numeric" autocomplete="off" required>
+        <button class="btn" type="submit" id="practiceGuess">Tahmin et</button>
+      </form>
+      <div id="practiceMessage" role="status"></div>
+    </article>
+    <aside class="panel notepad" aria-label="Antrenman notları">
+      <div class="notepad-head"><span class="notepad-icon" aria-hidden="true">✎</span><strong>Tahmin geçmişi</strong></div>
+      <div class="notepad-list" id="practiceHistory"></div>
+      <section class="tactics" aria-labelledby="practiceTacticsTitle">
+        <h3 id="practiceTacticsTitle">Rakam notları</h3>
+        <p class="hint">Dokunarak olası veya elendi olarak işaretle.</p>
+        <div class="tactic-grid" id="practiceTactics"></div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+
+<section id="daily" class="screen hidden" aria-labelledby="dailyTitle">
+  <div class="screen-head">
+    <button class="back" type="button" data-show="home" aria-label="Ana sayfaya dön">←</button>
+    <h2 id="dailyTitle">Günün bulmacası</h2>
+  </div>
+  <div class="game-layout">
+    <article class="panel game-main">
+      <div class="score-strip"><span class="pill active" id="dailyDate"></span><span class="pill" id="dailyCount"></span></div>
+      <p class="hint" id="dailyGuide">6 haneli sayıyı 12 denemede bul. İlk rakam sıfır olamaz. İpuçları doğru ve yanlış konumdaki eşleşmelerin sayısını verir.</p>
+      <div class="digit-board" id="dailyBoard" aria-hidden="true"></div>
+      <form class="guess-box" id="dailyForm">
+        <input id="dailyInput" aria-label="Günlük sayı tahmini" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="000000" required>
+        <button class="btn" type="submit" id="dailyGuess">Tahmin et</button>
+      </form>
+      <div id="dailyMessage" role="status"></div>
+      <div class="daily-result-actions hidden" id="dailyActions">
+        <button class="btn secondary" type="button" id="shareDaily">Sonucu paylaş</button>
+        <button class="btn secondary" type="button" data-show="progress">İlerlemeyi aç</button>
+      </div>
+      <div id="shareDailyStatus" role="status"></div>
+      <div class="field hidden" id="shareDailyFallback">
+        <label for="shareDailyText">Paylaşılacak sonuç</label>
+        <input id="shareDailyText" readonly>
+      </div>
+    </article>
+    <aside class="panel notepad" aria-label="Günlük bulmaca notları">
+      <div class="notepad-head"><span class="notepad-icon" aria-hidden="true">✎</span><strong>Tahmin geçmişi</strong></div>
+      <div class="notepad-list" id="dailyHistory"></div>
+      <section class="tactics" aria-labelledby="dailyTacticsTitle">
+        <h3 id="dailyTacticsTitle">Rakam notları</h3>
+        <div class="tactic-grid" id="dailyTactics"></div>
+      </section>
+    </aside>
+  </div>
+</section>
+<section id="progress" class="screen hidden" aria-labelledby="progressTitle">
+  <div class="screen-head">
+    <button class="back" type="button" data-show="home" aria-label="Ana sayfaya dön">←</button>
+    <h2 id="progressTitle">Kişisel ilerleme</h2>
+  </div>
+  <div class="progress-grid">
+    <div class="panel progress-metric"><strong id="currentStreak">0</strong><span>Günlük seri</span></div>
+    <div class="panel progress-metric"><strong id="bestStreak">0</strong><span>En uzun seri</span></div>
+    <div class="panel progress-metric"><strong id="dailySolved">0</strong><span>Çözülen günlük bulmaca</span></div>
+  </div>
+  <section class="panel progress-panel"><h3>Son 7 gün</h3><ol class="progress-week" id="progressWeek"></ol></section>
+  <section class="panel progress-panel"><h3>Antrenman rekorların</h3><ul class="progress-modes" id="progressPractice"></ul></section>
+  <section class="panel progress-panel"><h3>Çevrimiçi düelloların</h3><ul class="progress-modes" id="progressDuels"></ul></section>
+  <p class="hint">İlerleme bu tarayıcıda saklanır.</p>
+</section>
+
+<section id="setup" class="screen hidden" aria-labelledby="setupTitle">
+  <div class="screen-head"><button class="back" type="button" data-show="home" aria-label="Ana sayfaya dön">←</button><h2 id="setupTitle">Hızlı eşleş</h2></div>
+  <form class="panel" id="setupForm">
+    <div class="field"><label for="playerName">Oyuncu adın</label><input id="playerName" minlength="2" maxlength="18" placeholder="Adını yaz" required></div>
+    <fieldset class="options"><legend>Gizli sayının uzunluğu</legend><div class="option-grid"><label class="option"><input type="radio" name="digits" value="4"><span>4 hane</span></label><label class="option"><input type="radio" name="digits" value="6" checked><span>6 hane</span></label><label class="option"><input type="radio" name="digits" value="8"><span>8 hane</span></label><label class="option"><input type="radio" name="digits" value="10"><span>10 hane</span></label></div><p class="hint" id="modeDetails"></p></fieldset>
+    <fieldset class="options"><legend>Her tahmin için süre</legend><div class="option-grid time-options"><label class="option"><input type="radio" name="seconds" value="0" checked><span>Süresiz</span></label><label class="option"><input type="radio" name="seconds" value="30"><span>30 saniye</span></label><label class="option"><input type="radio" name="seconds" value="60"><span>60 saniye</span></label></div><p class="hint">Süre dolarsa bir tahmin hakkın kullanılır ve sıra rakibine geçer.</p></fieldset>
+    <button class="btn full" type="submit" id="setupSubmit">Rakip bul</button>
+    <div id="setupError" role="status"></div>
+  </form>
+</section>
+<section id="join" class="screen hidden">
+  <div class="screen-head"><button class="back" type="button" data-show="home" aria-label="Ana sayfaya dön">←</button><h2>Özel odaya katıl</h2></div>
+  <form class="panel" id="joinForm">
+    <div class="field"><label for="guestName">Oyuncu adın</label><input id="guestName" minlength="2" maxlength="18" placeholder="Adını yaz" required></div>
+    <div class="field"><label for="roomInput">12 karakterli oda kodu</label><input id="roomInput" maxlength="12" pattern="[0-9A-F]{12}" autocapitalize="characters" spellcheck="false" placeholder="Örn. 48A29C732F01" required></div>
+    <button class="btn full" type="submit">Odaya katıl</button><div id="joinError" role="status"></div>
+  </form>
+</section>
+<section id="lobby" class="screen hidden">
+  <div class="screen-head"><button class="back" type="button" data-leave aria-label="Odadan çık">←</button><h2 id="lobbyTitle">Rakip aranıyor</h2></div>
+  <div class="panel waiting">
+    <div id="matchInvite" class="hidden"><div class="eyebrow">Özel oda kodu</div><div class="room-code" id="lobbyCode"></div><button class="btn secondary" id="copyCode" type="button">Kodu kopyala</button> <button class="btn secondary" id="copyInvite" type="button">Davet bağlantısını kopyala</button></div>
+    <div class="spinner" aria-hidden="true"></div><h3 id="lobbyRules"></h3><p class="pill active hidden" id="matchClock" style="display:inline-block;margin:12px 0 0"></p><div id="lobbyStatus" class="hint" role="status"></div>
+  </div>
+</section>
+<section id="secret" class="screen hidden">
+  <div class="screen-head"><button class="back" type="button" data-leave aria-label="Odadan çık">←</button><h2>Gizli sayını belirle</h2></div>
+  <form id="secretForm" class="panel">
+    <p class="hint hidden" id="botNotice">30 saniyede rakip bulunamadı. Bu maçta Düello Botu ile oynuyorsun.</p>
+    <div class="notice" id="secretRules"></div><p id="secretStatus" class="hint" role="status"></p>
+    <div class="field"><label for="secretInput">Gizli sayın</label><input id="secretInput" type="password" inputmode="numeric" autocomplete="off" required></div>
+    <div class="secret-actions"><button class="btn secondary" id="randomSecret" type="button">Rastgele sayı seç</button><button class="btn" id="lockSecret" type="submit">Sayımı kilitle</button></div><div id="secretError" role="status"></div>
+  </form>
+</section>
+<section id="game" class="screen hidden">
+  <div class="game-top">
+    <span class="pill active" id="roomBadge"></span><span class="pill" id="turnBadge"></span><span class="pill hidden" id="timerBadge"></span>
+    <button class="btn secondary" id="exitGame" type="button" data-leave>Odadan çık</button>
+  </div>
+  <div class="score-strip"><span class="pill" id="roundNumber"></span><span class="pill" id="seriesScore"></span><span class="pill active" id="remainingGuesses"></span></div>
+  <div class="players"><div class="player" id="hostCard">
+  <span class="player-logo" aria-hidden="true">✦</span>
+  <div class="player-info"><strong id="hostLabel"></strong>
+    <span class="turn-mark hidden" id="hostTurn"><span aria-hidden="true">▶</span><span id="hostTurnText"></span></span>
+  </div>
+</div><div class="player" id="guestCard">
+  <span class="player-logo" aria-hidden="true">◈</span>
+  <div class="player-info"><strong id="guestLabel"></strong>
+    <span class="turn-mark hidden" id="guestTurn"><span aria-hidden="true">▶</span><span id="guestTurnText"></span></span>
+  </div>
+</div></div>
+  <div class="game-layout">
+    <div class="panel game-main">
+      <h2>Rakibin sayısını tahmin et</h2><p class="hint" id="turnHint"></p><div class="round-status" id="hintLegend"><span class="note-peg green">Doğru yerde</span><span class="note-peg yellow">Yanlış yerde</span></div>
+      <div class="digit-board" id="guessBoard" aria-hidden="true"></div>
+      <form class="guess-box" id="guessForm"><input id="guessInput" aria-label="Sayı tahmini" inputmode="numeric" autocomplete="off" required><button class="btn" id="guessBtn" type="submit">Tahmin et</button></form>
+      <div id="guessEditor" class="hidden">
+        <div class="edit-actions">
+          <button class="btn secondary" id="reuseGuess" type="button">Son tahmini düzenle</button>
+          <button class="btn secondary" id="clearGuess" type="button">Temizle</button>
+        </div>
+        <details class="digit-pad">
+          <summary>Ekran tuş takımı</summary>
+          <div class="digit-pad-grid" id="guessPad" aria-label="Sayı tuşları"></div>
+        </details>
+      </div>
+      <div id="gameMessage" role="status"></div>
+      <div class="secret-panel"><div class="secret-head"><strong>Gizli sayın</strong><div class="secret-controls"><strong id="ownSecretValue" class="secret-value"></strong><button class="btn secondary secret-toggle" id="secretToggle" type="button" aria-pressed="false">Göster</button></div></div></div>
+    </div>
+    <aside class="panel notepad" aria-label="Tahmin geçmişi">
+      <div class="notepad-head"><span class="notepad-icon" aria-hidden="true">✎</span><strong>Tahmin notlarım</strong><span class="notepad-count" id="guessCount"></span></div>
+      <div id="history" class="notepad-list"></div>
+      <section class="tactics" aria-labelledby="duelTacticsTitle"><h3 id="duelTacticsTitle">Rakam notları</h3><p class="hint">Dokunarak olası veya elendi olarak işaretle.</p><div class="tactic-grid" id="duelTactics"></div></section>
+      <div class="opponent-progress"><div class="opponent-progress-head"><strong>Rakibin kullandığı hak</strong><span id="opponentGuessCount"></span></div></div>
+    </aside>
+  </div>
+  <div id="endActions" class="end-actions hidden"><button class="btn" type="button" id="rematchBtn">Rövanş iste</button><button class="btn secondary" type="button" data-leave>Ana sayfaya dön</button><span class="hint" id="rematchStatus" role="status"></span></div>
+</section>
+<section class="panel hidden" id="chatPanel" aria-labelledby="chatTitle">
+  <div class="chat-head"><h2 id="chatTitle">Düello sohbeti</h2><button class="btn secondary" id="chatToggle" aria-controls="chatBody" aria-expanded="true" type="button">Sohbeti gizle</button></div>
+  <div id="chatBody">
+  <div id="chatLog" class="chat-log" role="log" aria-label="Oda mesajları" tabindex="0"></div>
+  <form class="chat-tools" id="chatForm">
+    <input id="chatInput" autocomplete="off" maxlength="280" placeholder="Mesajını yaz" aria-label="Mesajın" required>
+    <button class="btn" type="submit" id="chatSend">Gönder</button>
+  </form>
+  <details class="chat-presets" id="stickerPicker">
+    <summary>100 yüz ifadesi</summary>
+    <label class="sticker-filter">İfade teması <select id="stickerTheme"></select></label>
+    <div class="sticker-grid" id="stickerGrid" aria-label="Gönderilecek yüz ifadesi"></div>
+  </details>
+  <div id="chatError" role="status"></div>
+  </div>
+</section>
+
+<dialog id="leaveDialog" aria-labelledby="leaveTitle">
+  <form method="dialog">
+    <h2 id="leaveTitle">Odadan çıkılsın mı?</h2>
+    <p class="hint" id="leaveHint"></p>
+    <div class="dialog-actions"><button class="btn secondary" value="cancel" autofocus>Oyunda kal</button><button class="btn" value="leave">Odadan çık</button></div>
+  </form>
+</dialog>
+<dialog id="resultDialog" aria-labelledby="resultTitle" aria-describedby="resultDetail">
+  <form method="dialog">
+    <div id="celebration" aria-hidden="true"></div>
+    <div class="result-icon" id="resultIcon" aria-hidden="true"></div>
+    <h2 id="resultTitle"></h2>
+    <p class="hint" id="resultDetail"></p>
+    <div class="dialog-actions"><button class="btn" value="view" autofocus>Maçı incele</button></div>
+  </form>
+</dialog>
+<footer class="footer"><span>Sayı Düellosu</span></footer>
+</main>
+<script src="./game.js" defer></script>
+<script src="./chat.js" defer></script>
+<script src="./practice.js" defer></script>
+<script src="./daily.js" defer></script>
+</body></html>
